@@ -1,0 +1,126 @@
+const Razorpay = require('razorpay');
+const crypto = require('crypto');
+const User = require('../models/User');
+const Transaction = require('../models/Transaction');
+
+const getRazorpayInstance = () => new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET
+});
+
+const PLANS = {
+  premium: {
+    amount: 99900, // ₹999 in paise
+    currency: 'INR',
+    credits: 1000,
+    name: 'MailForge Premium'
+  }
+};
+
+// @route POST /api/payments/create-order
+const createOrder = async (req, res, next) => {
+  try {
+    const { plan } = req.body;
+    const planDetails = PLANS[plan];
+    if (!planDetails) {
+      return res.status(400).json({ success: false, message: 'Invalid plan.' });
+    }
+
+    const razorpay = getRazorpayInstance();
+    const order = await razorpay.orders.create({
+      amount: planDetails.amount,
+      currency: planDetails.currency,
+      receipt: `order_${Date.now()}_${req.user._id}`,
+      notes: {
+        userId: req.user._id.toString(),
+        plan,
+        userEmail: req.user.email
+      }
+    });
+
+    res.status(200).json({
+      success: true,
+      order: {
+        id: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        key: process.env.RAZORPAY_KEY_ID,
+        planName: planDetails.name,
+        userEmail: req.user.email,
+        userName: req.user.name
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @route POST /api/payments/verify
+const verifyPayment = async (req, res, next) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, plan } = req.body;
+    
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ success: false, message: 'Missing payment details.' });
+    }
+
+    // Verify signature (critical security check)
+    const body = `${razorpay_order_id}|${razorpay_payment_id}`;
+    const expectedSignature = crypto
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .update(body)
+      .digest('hex');
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.status(400).json({ success: false, message: 'Payment verification failed. Invalid signature.' });
+    }
+
+    const planDetails = PLANS[plan || 'premium'];
+
+    // Check for duplicate payment
+    const existing = await Transaction.findOne({ paymentId: razorpay_payment_id });
+    if (existing) {
+      return res.status(400).json({ success: false, message: 'Payment already processed.' });
+    }
+
+    // Save transaction
+    await Transaction.create({
+      userId: req.user._id,
+      paymentId: razorpay_payment_id,
+      orderId: razorpay_order_id,
+      signature: razorpay_signature,
+      amount: planDetails.amount / 100,
+      plan: 'premium',
+      status: 'success'
+    });
+
+    // Update user plan & credits
+    const user = await User.findById(req.user._id);
+    user.plan = 'premium';
+    user.credits += planDetails.credits;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Payment verified! Premium activated.',
+      data: {
+        plan: user.plan,
+        credits: user.credits
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @route GET /api/payments/transactions
+const getTransactions = async (req, res, next) => {
+  try {
+    const transactions = await Transaction.find({ userId: req.user._id }).sort({ createdAt: -1 });
+    res.status(200).json({ success: true, data: transactions });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { createOrder, verifyPayment, getTransactions };
