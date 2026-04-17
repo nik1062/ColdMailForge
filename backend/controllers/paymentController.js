@@ -21,7 +21,7 @@ const PLANS = {
 const createOrder = async (req, res, next) => {
   try {
     const { plan } = req.body;
-    const planDetails = PLANS[plan];
+    const planDetails = PLANS[plan || 'premium'];
     if (!planDetails) {
       return res.status(400).json({ success: false, message: 'Invalid plan.' });
     }
@@ -84,28 +84,32 @@ const verifyPayment = async (req, res, next) => {
     }
 
     // Save transaction
-    await Transaction.create({
+    const transaction = await Transaction.create({
       userId: req.user._id,
       paymentId: razorpay_payment_id,
       orderId: razorpay_order_id,
       signature: razorpay_signature,
       amount: planDetails.amount / 100,
-      plan: 'premium',
+      plan: plan || 'premium',
       status: 'success'
     });
 
     // Update user plan & credits
     const user = await User.findById(req.user._id);
-    user.plan = 'premium';
+    user.plan = plan || 'premium';
     user.credits += planDetails.credits;
     await user.save();
 
     res.status(200).json({
       success: true,
       message: 'Payment verified! Premium activated.',
-      data: {
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
         plan: user.plan,
-        credits: user.credits
+        credits: user.credits,
+        isAdmin: user.isAdmin
       }
     });
   } catch (error) {
@@ -117,7 +121,7 @@ const verifyPayment = async (req, res, next) => {
 const getTransactions = async (req, res, next) => {
   try {
     const transactions = await Transaction.find({ userId: req.user._id }).sort({ createdAt: -1 });
-    res.status(200).json({ success: true, data: transactions });
+    res.status(200).json({ success: true, data: { transactions } });
   } catch (error) {
     next(error);
   }

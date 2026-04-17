@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: { 'Content-Type': 'application/json' }
 });
 
@@ -44,7 +44,7 @@ export const emailAPI = {
 
 // Payment API
 export const paymentAPI = {
-  createOrder: (data) => api.post('/payments/create-order', data),
+  createOrder: (plan) => api.post('/payments/create-order', { plan }),
   verifyPayment: (data) => api.post('/payments/verify', data),
   getTransactions: () => api.get('/payments/transactions')
 };
@@ -69,7 +69,7 @@ export const generateEmail = (data) => emailAPI.generate(data);
 export const generateFollowUp = (data) => emailAPI.generateFollowUp(data);
 export const getHistory = (params) => emailAPI.getHistory(params);
 export const deleteHistory = (id) => emailAPI.delete(id);
-export const createOrder = (data) => paymentAPI.createOrder(data);
+export const createOrder = (plan) => paymentAPI.createOrder(plan);
 export const verifyPayment = (data) => paymentAPI.verifyPayment(data);
 export const getTransactions = () => paymentAPI.getTransactions();
 

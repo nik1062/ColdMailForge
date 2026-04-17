@@ -8,6 +8,10 @@ const connectDB = async () => {
       console.error('MONGODB_URI is not defined in environment variables');
       process.exit(1);
     }
+    
+    // Log format (safe for logs)
+    const obfuscatedUri = uri.replace(/\/\/.*@/, '//****:****@');
+    console.log(`Connecting to: ${obfuscatedUri}`);
 
     const conn = await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 10000,

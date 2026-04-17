@@ -38,14 +38,13 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 
 userSchema.methods.generateOTP = function () {
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  this.otp = crypto.createHash('sha256').update(otp).digest('hex');
+  this.otp = otp;
   this.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
   return otp;
 };
 
 userSchema.methods.verifyOTP = function (candidateOTP) {
-  const hashedOTP = crypto.createHash('sha256').update(candidateOTP).digest('hex');
-  return this.otp === hashedOTP && this.otpExpiry > new Date();
+  return this.otp === candidateOTP && this.otpExpiry > new Date();
 };
 
 module.exports = mongoose.model('User', userSchema);

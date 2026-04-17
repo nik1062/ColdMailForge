@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{font-family:'DM Sans',sans-serif;background:#f5f4f0;color:#1a1917;min-height:100vh}
+
+.hero{background:#1a1917;padding:52px 36px 44px;position:relative;overflow:hidden}
+.hero-label{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#ff6b35;margin-bottom:18px}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(22px,4vw,42px);font-weight:900;line-height:1.1;color:#f0ede6;margin-bottom:16px}
+.hero-title em{font-style:normal;color:#ff6b35}
+.hero-sub{font-size:15px;color:#a8a49c;max-width:620px;line-height:1.7;font-weight:300}
+
+.strip{display:flex;overflow-x:auto;border-bottom:1px solid #e0ddd6;background:#ffffff;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip-item{padding:14px 20px;border-right:1px solid #e0ddd6;flex-shrink:0}
+.strip-num{font-size:10px;font-weight:700;letter-spacing:0.1em;color:#999690;text-transform:uppercase}
+.strip-label{font-size:13px;color:#4a4845;margin-top:2px;max-width:160px}
+
+.main{padding:36px}
+
+.section-tag{display:inline-block;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:#fff2ec;color:#c44a10;margin-bottom:14px;border:1px solid #ffd4c0}
+
+/* WINNER CARD */
+.winner{background:#ffffff;border:2px solid #e85d24;border-radius:18px;padding:32px;margin-bottom:28px;position:relative}
+.winner-badge{position:absolute;top:20px;right:20px;font-size:10px;font-weight:800;letter-spacing:0.1em;background:#e85d24;color:#ffffff;padding:5px 12px;border-radius:20px}
+.winner-from{font-size:12px;color:#888480;margin-bottom:8px;font-weight:500}
+.winner-problem{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#1a1917;line-height:1.3;margin-bottom:10px}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.score-label{font-size:13px;color:#e85d24;font-weight:600}
+.score-bar{width:100px;height:6px;background:#f0ede6;border-radius:3px;overflow:hidden}
+.score-fill{height:100%;background:#e85d24;border-radius:3px;width:83%}
+
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:24px}
+.why-card{background:#f5f4f0;border-radius:12px;padding:18px}
+.why-icon{font-size:20px;margin-bottom:10px;display:block}
+.why-title{font-size:13px;font-weight:600;color:#1a1917;margin-bottom:6px}
+.why-text{font-size:13px;color:#5a5855;line-height:1.6}
+
+.opp-row{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid #e8e5de}
+.opp-row:last-child{border-bottom:none}
+.opp-label{font-size:13px;color:#5a5855;width:150px;flex-shrink:0}
+.opp-bar-wrap{flex:1;height:7px;background:#f0ede6;border-radius:4px;overflow:hidden}
+.opp-bar{height:100%;border-radius:4px}
+.opp-val{font-size:13px;font-weight:600;color:#1a1917;width:60px;text-align:right;flex-shrink:0}
+
+/* PROBLEM STATEMENT */
+.ps-box{background:#1a1917;border-radius:18px;padding:32px;margin-bottom:24px}
+.ps-label{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#ff6b35;font-weight:700;margin-bottom:16px}
+.ps-statement{font-family:'Syne',sans-serif;font-size:clamp(15px,2.2vw,20px);font-weight:700;line-height:1.5;color:#f0ede6;margin-bottom:20px}
+.ps-statement em{font-style:normal;color:#ff6b35}
+.ps-detail{font-size:14px;color:#a8a49c;line-height:1.8;font-weight:300}
+
+/* BLUEPRINT */
+.blueprint{background:#ffffff;border:1px solid #e0ddd6;border-radius:18px;padding:28px;margin-bottom:24px}
+.bp-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#1a1917;margin-bottom:20px}
+.bp-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.bp-step{background:#f5f4f0;border-radius:10px;padding:16px}
+.bp-step-num{font-family:'Syne',sans-serif;font-size:30px;font-weight:900;color:#d8d5ce;margin-bottom:8px;line-height:1}
+.bp-step-title{font-size:13px;font-weight:600;color:#1a1917;margin-bottom:5px}
+.bp-step-text{font-size:12px;color:#5a5855;line-height:1.6}
+
+/* RUNNERS */
+.runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:28px}
+.runner-card{background:#ffffff;border:1px solid #e0ddd6;border-radius:14px;padding:22px}
+.runner-rank{font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#999690;margin-bottom:8px}
+.runner-q{font-size:14px;font-weight:600;color:#1a1917;line-height:1.4;margin-bottom:10px}
+.runner-why{font-size:13px;color:#5a5855;line-height:1.6}
+.runner-chip{display:inline-block;padding:4px 12px;border-radius:12px;font-size:11px;background:#fff2ec;color:#c44a10;margin-top:10px;font-weight:600;border:1px solid #ffd4c0}
+
+/* CTA */
+.cta{background:#e85d24;border-radius:16px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cta-left{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#ffffff}
+.cta-sub{font-size:13px;color:rgba(255,255,255,0.8);margin-top:4px}
+.cta-btn{background:#ffffff;color:#e85d24;border:none;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:transform .15s}
+.cta-btn:hover{transform:scale(1.04)}
+
+@media(max-width:560px){
+  .hero{padding:36px 20px 32px}
+  .main{padding:20px 16px}
+  .winner{padding:22px}
+  .ps-box{padding:22px}
+  .cta{padding:22px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Razorpay Fix My Itch — Zero-Competition Filter · 10,000+ Problems Analysed</div>
+  <h1 class="hero-title">We found the <em>one problem</em><br>India hasn't solved yet.</h1>
+  <p class="hero-sub">Every problem on Razorpay's list was filtered by: real pain, zero Indian SaaS player, large market, and solvable with AI today. One came out on top.</p>
+</div>
+
+<div class="strip">
+  <div class="strip-item"><div class="strip-num">Source</div><div class="strip-label">Razorpay Fix My Itch</div></div>
+  <div class="strip-item"><div class="strip-num">Pool</div><div class="strip-label">10,000+ verified problems</div></div>
+  <div class="strip-item"><div class="strip-num">Filter 1</div><div class="strip-label">SaaS-buildable</div></div>
+  <div class="strip-item"><div class="strip-num">Filter 2</div><div class="strip-label">Zero Indian competitor</div></div>
+  <div class="strip-item"><div class="strip-num">Filter 3</div><div class="strip-label">Massive market</div></div>
+  <div class="strip-item"><div class="strip-num">Filter 4</div><div class="strip-label">AI-solvable now</div></div>
+  <div class="strip-item"><div class="strip-num">Winner</div><div class="strip-label">1 problem selected</div></div>
+</div>
+
+<div class="main">
+
+  <div class="section-tag">🏆 The Winning Problem</div>
+
+  <div class="winner">
+    <div class="winner-badge">#1 PICK</div>
+    <div class="winner-from">Razorpay Fix My Itch · B2B Services · Highest Itch Score in Category</div>
+    <div class="winner-problem">"Why can't SMEs negotiate favorable payment terms with large buyers?"</div>
+    <div class="score-row">
+      <div class="score-label">Itch Score: 82.8 / 100</div>
+      <div class="score-bar"><div class="score-fill"></div></div>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card">
+        <span class="why-icon">🏭</span>
+        <div class="why-title">63M+ affected businesses</div>
+        <div class="why-text">Every Indian MSME selling to Reliance, Tata, D-Mart, Flipkart faces this problem — every single day, with no tool to help them.</div>
+      </div>
+      <div class="why-card">
+        <span class="why-icon">🔍</span>
+        <div class="why-title">Zero Indian SaaS player</div>
+        <div class="why-text">Search "SME payment term negotiation India" — nothing purpose-built exists. Not one dedicated platform. Completely open field.</div>
+      </div>
+      <div class="why-card">
+        <span class="why-icon">💸</span>
+        <div class="why-title">₹10.7 lakh crore pain</div>
+        <div class="why-text">Indian MSMEs are owed this much in delayed payments from large buyers. The interest cost alone destroys thousands of businesses yearly.</div>
+      </div>
+      <div class="why-card">
+        <span class="why-icon">🤖</span>
+        <div class="why-title">AI makes it solvable NOW</div>
+        <div class="why-text">LLMs can scan contracts, benchmark payment terms by industry, and generate negotiation scripts instantly — impossible 3 years ago.</div>
+      </div>
+    </div>
+
+    <div class="opp-row">
+      <div class="opp-label">Market size</div>
+      <div class="opp-bar-wrap"><div class="opp-bar" style="width:95%;background:#e85d24"></div></div>
+      <div class="opp-val">10 / 10</div>
+    </div>
+    <div class="opp-row">
+      <div class="opp-label">Competition in India</div>
+      <div class="opp-bar-wrap"><div class="opp-bar" style="width:4%;background:#1d7a52"></div></div>
+      <div class="opp-val">0 / 10 ✓</div>
+    </div>
+    <div class="opp-row">
+      <div class="opp-label">Willingness to pay</div>
+      <div class="opp-bar-wrap"><div class="opp-bar" style="width:90%;background:#e85d24"></div></div>
+      <div class="opp-val">9 / 10</div>
+    </div>
+    <div class="opp-row">
+      <div class="opp-label">AI feasibility today</div>
+      <div class="opp-bar-wrap"><div class="opp-bar" style="width:88%;background:#1a3a5c"></div></div>
+      <div class="opp-val">9 / 10</div>
+    </div>
+    <div class="opp-row">
+      <div class="opp-label">Regulatory risk</div>
+      <div class="opp-bar-wrap"><div class="opp-bar" style="width:12%;background:#c47d00"></div></div>
+      <div class="opp-val">Very Low ✓</div>
+    </div>
+  </div>
+
+  <!-- PROBLEM STATEMENT -->
+  <div class="section-tag">📋 The Official Problem Statement</div>
+  <div class="ps-box">
+    <div class="ps-label">Investor-Ready Problem Statement</div>
+    <div class="ps-statement">India's 63 million MSMEs supply goods worth <em>₹10+ lakh crore</em> every year to large corporates — yet most are forced to accept 60–120 day payment terms they never negotiated, don't understand, and <em>cannot fight back against</em> because they lack data, legal know-how, and negotiation leverage.</div>
+    <div class="ps-detail">
+      The result is a systemic cash flow crisis. The average Indian MSME waits 94 days to get paid — 3× longer than international peers — while paying 18–24% interest on working capital loans just to survive the gap. When they do try to push back, they face contracts written by the buyer's legal team, benchmark terms they can't verify, and the real fear of losing the buyer entirely. No tool exists in India to change this power imbalance. The solution is an AI-powered B2B payment terms intelligence and negotiation SaaS — that gives every MSME the data, language, and confidence to negotiate like a large enterprise.
+    </div>
+  </div>
+
+  <!-- BLUEPRINT -->
+  <div class="section-tag">🛠️ What You Build — "TermsIQ"</div>
+  <div class="blueprint">
+    <div class="bp-title">6 features that make up the product</div>
+    <div class="bp-steps">
+      <div class="bp-step">
+        <div class="bp-step-num">01</div>
+        <div class="bp-step-title">Contract scanner</div>
+        <div class="bp-step-text">Upload any buyer contract. AI flags unfavorable payment clauses instantly in plain Hindi or English.</div>
+      </div>
+      <div class="bp-step">
+        <div class="bp-step-num">02</div>
+        <div class="bp-step-title">Benchmark engine</div>
+        <div class="bp-step-text">Shows what other MSMEs in your sector are getting. "Your 90-day term is 40% worse than average." Data = power.</div>
+      </div>
+      <div class="bp-step">
+        <div class="bp-step-num">03</div>
+        <div class="bp-step-title">Negotiation script</div>
+        <div class="bp-step-text">AI generates a polite, firm, buyer-specific letter to negotiate better terms. One click. In their language.</div>
+      </div>
+      <div class="bp-step">
+        <div class="bp-step-num">04</div>
+        <div class="bp-step-title">MSME Samadhaan link</div>
+        <div class="bp-step-text">Auto-connects to India's government delayed payment portal. Files complaints in the correct format automatically.</div>
+      </div>
+      <div class="bp-step">
+        <div class="bp-step-num">05</div>
+        <div class="bp-step-title">Invoice marketplace</div>
+        <div class="bp-step-text">Connects MSMEs to KredX, M1xchange for early payment. Get paid in 2 days. You earn a referral commission.</div>
+      </div>
+      <div class="bp-step">
+        <div class="bp-step-num">06</div>
+        <div class="bp-step-title">Buyer score</div>
+        <div class="bp-step-text">Crowdsourced payment reputation of large buyers. "D-Mart pays in 45 days on average." Glassdoor for payment behavior.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUNNERS UP -->
+  <div class="section-tag">🥈 Why Other Problems Lost</div>
+  <div class="runners">
+    <div class="runner-card">
+      <div class="runner-rank">Score 79 · B2B Services</div>
+      <div class="runner-q">"Why can't manufacturers rely on guaranteed pickup logistics?"</div>
+      <div class="runner-why">Real pain, but Delhivery, Shiprocket, and Porter are all fighting here. Too crowded already.</div>
+      <div class="runner-chip">Competition exists ✗</div>
+    </div>
+    <div class="runner-card">
+      <div class="runner-rank">Score 78.5 · B2B Services</div>
+      <div class="runner-q">"Why do factory owners wait days for industrial repair technicians?"</div>
+      <div class="runner-why">Massive pain, but needs heavy operations and field network — not pure SaaS. Ops-heavy from day one.</div>
+      <div class="runner-chip">Ops-heavy ✗</div>
+    </div>
+    <div class="runner-card">
+      <div class="runner-rank">Score 76 · B2B Services</div>
+      <div class="runner-q">"Why can't businesses verify new suppliers before purchasing?"</div>
+      <div class="runner-why">IndiaMart, Dun & Bradstreet, and GST data platforms already partially cover this space.</div>
+      <div class="runner-chip">Partial solutions exist ✗</div>
+    </div>
+    <div class="runner-card">
+      <div class="runner-rank">Score 67.5 · SaaS</div>
+      <div class="runner-q">"Why do micro-SMEs waste 10+ hours weekly on invoices?"</div>
+      <div class="runner-why">Zoho, Vyapar, Tally, ClearTax are all well-funded and dominant. Completely saturated market.</div>
+      <div class="runner-chip">Saturated ✗</div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div class="cta-left">Ready to build TermsIQ?</div>
+      <div class="cta-sub">Get the full blueprint — tech stack, pricing, GTM strategy, and 30-day plan</div>
+    </div>
+    <button class="cta-btn" onclick="sendPrompt('Build me a complete startup blueprint for TermsIQ — the AI-powered payment terms negotiation SaaS for Indian MSMEs. Include tech stack, pricing, GTM, and financials.')">Build the blueprint ↗</button>
+  </div>
+
+</div>
+</body>
+</html>

@@ -22,13 +22,15 @@ const signup = async (req, res, next) => {
     // If exists but not verified, update and resend
     let user = existingUser;
     if (!user) {
-      user = new User({ name, email, password });
+      user = new User({ name, email: email.toLowerCase(), password });
     } else {
       user.name = name;
       user.password = password;
+      user.isVerified = false; // Ensure it stays unverified
     }
 
     const otp = user.generateOTP();
+    // No manual hashing here, model.pre('save') handles it.
     await user.save();
 
     try {
