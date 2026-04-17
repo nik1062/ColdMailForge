@@ -14,6 +14,7 @@ router.post('/signup', authLimiter, signup);
 router.post('/verify-otp', authLimiter, verifyOTP);
 router.post('/resend-otp', authLimiter, resendOTP);
 router.post('/login', authLimiter, login);
+router.get('/login', (req, res) => res.status(200).json({ message: 'Login GET route is working. Use POST to actually login.' }));
 router.get('/me', protect, getMe);
 router.put('/profile', protect, updateProfile);
 

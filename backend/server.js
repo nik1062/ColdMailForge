@@ -25,6 +25,9 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Health check
+app.get('/', (req, res) => {
+  res.status(200).json({ success: true, message: 'Server is running correctly' });
+});
 app.get('/health', (req, res) => {
   res.status(200).json({ success: true, message: 'MailForge API is running', timestamp: new Date().toISOString() });
 });
