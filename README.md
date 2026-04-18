@@ -1,3 +1,4 @@
+#Hii welcome 🤗 🙂 
 # MailForge ⚡ — AI Cold Email SaaS
 
 > **Write cold emails that actually get replies.** MailForge uses GPT-4o to generate hyper-personalized cold emails and follow-up sequences in seconds.
