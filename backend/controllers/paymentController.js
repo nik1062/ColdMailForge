@@ -38,10 +38,13 @@ const createOrder = async (req, res, next) => {
       key_secret
     });
 
+    const receiptId = `rcpt_${req.user._id.toString().substring(18)}_${Date.now().toString().substring(8)}`;
+    console.log(`DEBUG: Receipt ID: ${receiptId} (Length: ${receiptId.length})`);
+
     const order = await razorpay.orders.create({
       amount: planDetails.amount,
       currency: planDetails.currency,
-      receipt: `rcpt_${req.user._id.toString().substring(18)}_${Date.now().toString().substring(8)}`,
+      receipt: receiptId,
       notes: {
         userId: req.user._id.toString(),
         plan: plan || 'premium',
