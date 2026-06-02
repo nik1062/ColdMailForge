@@ -1,0 +1,41 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd ~/ColdMailForge
+            
+            # 1. Update Code
+            # We use git fetch and reset to ensure we are always in sync with main
+            git fetch origin main
+            git reset --hard origin/main
+            
+            # 2. Backend Deployment
+            cd backend
+            npm install --production
+            pm2 restart all || pm2 start server.js --name "mailforge-backend"
+            
+            # 3. Frontend Deployment
+            cd ../frontend
+            npm install
+            npm run build
+            
+            # 4. Nginx Refresh (Optional if dist folder is already mapped)
+            # sudo systemctl reload nginx
