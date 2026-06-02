@@ -26,28 +26,34 @@ const BillingPage = () => {
     try {
       // 1. Fetch order from backend
       const orderRes = await createOrder();
+      console.log('--- PAYMENT INITIALIZATION START ---');
+      console.log('RAW API DATA:', orderRes.data);
       
-      // 2. Exact fix: Extract only the order object from data
-      const { order } = orderRes.data;
+      // 2. Defensive Extraction: try multiple paths for the key and order
+      const data = orderRes.data;
+      const order = data.order || data;
+      const rzpKey = order.key || data.key || (data.order && data.order.key);
       
-      // Debug logs to confirm the key is present
-      console.log('FULL API RESPONSE:', orderRes.data);
-      console.log('EXTRACTED ORDER:', order);
-      console.log('EXTRACTED KEY:', order?.key);
+      console.log('EXTRACTED DATA:', { 
+        orderId: order?.id, 
+        keyFound: !!rzpKey, 
+        keyPrefix: rzpKey ? String(rzpKey).substring(0, 8) : 'NONE' 
+      });
 
-      if (!order || !order.key) {
-        throw new Error("Razorpay key is missing in the API response");
+      if (!order || !order.id || !rzpKey) {
+        console.error('CRITICAL ERROR: Missing payment data.', { order, rzpKey });
+        throw new Error("Payment data incomplete. Check server logs and environment variables.");
       }
 
       const options = {
-        key: order.key, // MANDATORY FIX: Using key: order.key
+        key: String(rzpKey).trim(), // The most critical fix: using the key from the response
         amount: order.amount,
         currency: order.currency,
         name: 'MailForge',
         description: 'Premium Plan - 1000 credits/month',
         order_id: order.id,
         handler: async (response) => {
-          console.log('Payment Success Response:', response);
+          console.log('RAZORPAY SUCCESS:', response);
           try {
             const verifyRes = await verifyPayment({
               razorpay_order_id: response.razorpay_order_id,
@@ -55,12 +61,12 @@ const BillingPage = () => {
               razorpay_signature: response.razorpay_signature
             });
             updateUser(verifyRes.data.user);
-            toast.success('Payment successful! Welcome to Premium! 🎉');
+            toast.success('Payment successful! 🎉');
             const txRes = await getTransactions();
             setTransactions(txRes.data.transactions || []);
           } catch (err) {
-            console.error('Verification Error:', err);
-            toast.error(err.response?.data?.message || 'Payment verification failed');
+            console.error('VERIFICATION ERROR:', err);
+            toast.error(err.response?.data?.message || 'Verification failed');
           }
         },
         prefill: { 
@@ -69,21 +75,24 @@ const BillingPage = () => {
         },
         theme: { color: '#E8FF47' },
         modal: { 
-          ondismiss: () => toast('Payment cancelled', { icon: 'ℹ️' }) 
+          ondismiss: () => {
+            console.log('User closed Razorpay modal');
+            toast('Payment cancelled', { icon: 'ℹ️' });
+          }
         }
       };
 
-      console.log('INITIALIZING RAZORPAY WITH OPTIONS:', options);
+      console.log('FINAL RAZORPAY OPTIONS:', { ...options, key: 'HIDDEN' });
       const razorpay = new window.Razorpay(options);
       
       razorpay.on('payment.failed', (response) => {
-        console.error('PAYMENT FAILED:', response.error);
+        console.error('RAZORPAY FAILED EVENT:', response.error);
         toast.error(`Payment failed: ${response.error.description}`);
       });
 
       razorpay.open();
     } catch (err) {
-      console.error('UPGRADE ERROR:', err);
+      console.error('UPGRADE FLOW ERROR:', err);
       toast.error(err.response?.data?.message || err.message || 'Failed to initiate payment');
     } finally {
       setLoading(false);
