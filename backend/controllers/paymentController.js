@@ -26,6 +26,11 @@ const createOrder = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid plan.' });
     }
 
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      console.error('RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is missing in environment');
+      return res.status(500).json({ success: false, message: 'Payment system configuration error.' });
+    }
+
     const razorpay = getRazorpayInstance();
     const order = await razorpay.orders.create({
       amount: planDetails.amount,
@@ -33,7 +38,7 @@ const createOrder = async (req, res, next) => {
       receipt: `order_${Date.now()}_${req.user._id}`,
       notes: {
         userId: req.user._id.toString(),
-        plan,
+        plan: plan || 'premium',
         userEmail: req.user.email
       }
     });
@@ -51,6 +56,7 @@ const createOrder = async (req, res, next) => {
       }
     });
   } catch (error) {
+    console.error('Razorpay Order Creation Error:', error);
     next(error);
   }
 };
