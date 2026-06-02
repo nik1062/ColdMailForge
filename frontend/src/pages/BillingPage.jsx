@@ -24,33 +24,29 @@ const BillingPage = () => {
 
     setLoading(true);
     try {
-      // 2. Fetch order from backend
+      // 1. Fetch order from backend
       const orderRes = await createOrder();
-      console.log('DEBUG: Full API Response:', orderRes);
       
-      // 3. Robust extraction: handle both {order} and direct order object
-      const data = orderRes.data;
-      console.log('DEBUG: Raw data from server:', JSON.stringify(data, null, 2));
-
-      const order = data.order || data;
-      const rzpKey = order.key || data.key || (data.order && data.order.key);
+      // 2. Correctly extract the order object
+      const { order } = orderRes.data;
       
-      console.log('DEBUG: Final Extracted Key:', rzpKey ? `${rzpKey.substring(0, 8)}... (len: ${rzpKey.length})` : 'MISSING');
-      
-      if (!order || !order.id || !rzpKey) {
-        console.error('DEBUG: Malformed order response. Data:', data);
-        throw new Error(`Payment initialization failed. Key found: ${!!rzpKey}, Order ID found: ${!!order?.id}`);
+      // 3. Validation: Ensure order and the key inside it exist
+      if (!order || !order.id || !order.key) {
+        console.error('DEBUG: Malformed order response:', orderRes.data);
+        throw new Error('Payment initialization failed: Missing order ID or API key.');
       }
 
+      console.log('DEBUG: Initializing Razorpay with Key:', order.key.substring(0, 8) + '...');
+
       const options = {
-        key: String(rzpKey).trim(), 
+        key: order.key, // CORRECTED: Extracting key directly from order object
         amount: order.amount,
         currency: order.currency,
         name: 'MailForge',
         description: 'Premium Plan - 1000 credits/month',
         order_id: order.id,
         handler: async (response) => {
-          console.log('DEBUG: Razorpay Success Callback Response:', response);
+          console.log('DEBUG: Payment successful, verifying...');
           try {
             const verifyRes = await verifyPayment({
               razorpay_order_id: response.razorpay_order_id,
@@ -72,18 +68,14 @@ const BillingPage = () => {
         },
         theme: { color: '#E8FF47' },
         modal: { 
-          ondismiss: () => {
-            console.log('DEBUG: Checkout modal closed by user');
-            toast('Payment cancelled', { icon: 'ℹ️' });
-          }
+          ondismiss: () => toast('Payment cancelled', { icon: 'ℹ️' }) 
         }
       };
 
-      console.log('DEBUG: About to call new window.Razorpay(options). Key length:', options.key.length);
       const razorpay = new window.Razorpay(options);
       
       razorpay.on('payment.failed', (response) => {
-        console.error('DEBUG: Payment Failed Event:', response.error);
+        console.error('DEBUG: Payment Failed:', response.error);
         toast.error(`Payment failed: ${response.error.description}`);
       });
 
