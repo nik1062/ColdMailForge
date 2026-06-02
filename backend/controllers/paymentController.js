@@ -37,6 +37,8 @@ const createOrder = async (req, res, next) => {
     console.log(`Using Razorpay Secret: ${process.env.RAZORPAY_KEY_SECRET.substring(0, 4)}...`);
 
     const razorpay = getRazorpayInstance();
+    console.log('DEBUG: Razorpay instance created. Sending create order request...');
+    
     const order = await razorpay.orders.create({
       amount: planDetails.amount,
       currency: planDetails.currency,
@@ -47,6 +49,8 @@ const createOrder = async (req, res, next) => {
         userEmail: req.user.email
       }
     });
+
+    console.log(`DEBUG: Razorpay Order created successfully: ${order.id}`);
 
     res.status(200).json({
       success: true,
@@ -61,7 +65,8 @@ const createOrder = async (req, res, next) => {
       }
     });
   } catch (error) {
-    console.error('Razorpay Order Creation Error:', error);
+    console.error('CRITICAL ERROR: Razorpay Order Creation Failed!');
+    console.error('Error Details:', JSON.stringify(error, null, 2));
     next(error);
   }
 };
