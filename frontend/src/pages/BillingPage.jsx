@@ -46,7 +46,7 @@ const BillingPage = () => {
       }
 
       const options = {
-        key: String(rzpKey).trim(), // The most critical fix: using the key from the response
+        key: String(rzpKey).trim(), // RESOLVED: Using robust string-trimmed key
         amount: order.amount,
         currency: order.currency,
         name: 'MailForge',
