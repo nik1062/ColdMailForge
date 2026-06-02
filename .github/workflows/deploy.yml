@@ -19,11 +19,13 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_KEY }}
+          port: 22
+          timeout: 60s
+          command_timeout: 30m
           script: |
             cd ~/ColdMailForge
             
             # 1. Update Code
-            # We use git fetch and reset to ensure we are always in sync with main
             git fetch origin main
             git reset --hard origin/main
             
@@ -36,6 +38,3 @@ jobs:
             cd ../frontend
             npm install
             npm run build
-            
-            # 4. Nginx Refresh (Optional if dist folder is already mapped)
-            # sudo systemctl reload nginx
