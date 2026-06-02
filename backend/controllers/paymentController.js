@@ -39,7 +39,7 @@ const createOrder = async (req, res, next) => {
     const order = await razorpay.orders.create({
       amount: planDetails.amount,
       currency: planDetails.currency,
-      receipt: `order_${Date.now()}_${req.user._id}`,
+      receipt: `rcpt_${req.user._id.toString().substring(18)}_${Date.now().toString().substring(8)}`,
       notes: {
         userId: req.user._id.toString(),
         plan: plan || 'premium',
