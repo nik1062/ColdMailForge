@@ -32,6 +32,7 @@ const createOrder = async (req, res, next) => {
     }
 
     // Debug: Log key formats (securely)
+    console.log('--- DEPLOYMENT VERSION: 3.0 (Short Receipt Fix) ---');
     console.log(`Using Razorpay Key ID: ${process.env.RAZORPAY_KEY_ID.substring(0, 8)}...`);
     console.log(`Using Razorpay Secret: ${process.env.RAZORPAY_KEY_SECRET.substring(0, 4)}...`);
 
