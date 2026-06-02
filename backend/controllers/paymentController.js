@@ -31,6 +31,10 @@ const createOrder = async (req, res, next) => {
       return res.status(500).json({ success: false, message: 'Payment system configuration error.' });
     }
 
+    // Debug: Log key formats (securely)
+    console.log(`Using Razorpay Key ID: ${process.env.RAZORPAY_KEY_ID.substring(0, 8)}...`);
+    console.log(`Using Razorpay Secret: ${process.env.RAZORPAY_KEY_SECRET.substring(0, 4)}...`);
+
     const razorpay = getRazorpayInstance();
     const order = await razorpay.orders.create({
       amount: planDetails.amount,
