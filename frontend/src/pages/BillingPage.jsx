@@ -16,19 +16,35 @@ const BillingPage = () => {
 
   const handleUpgrade = async () => {
     if (user?.plan === 'premium') return toast.error('Already on Premium!');
+    
+    // 1. Check if Razorpay SDK is loaded
+    if (!window.Razorpay) {
+      return toast.error('Razorpay SDK not loaded. Please check your internet connection.');
+    }
+
     setLoading(true);
     try {
+      // 2. Fetch order from backend
       const orderRes = await createOrder();
-      const { order, key } = orderRes.data;
+      console.log('DEBUG: Order Response:', orderRes.data);
+      
+      // 3. Extract order and key correctly (key is inside order object)
+      const { order } = orderRes.data;
+      
+      if (!order || !order.id || !order.key) {
+        console.error('DEBUG: Malformed order response:', order);
+        throw new Error('Could not initialize payment. Missing order details.');
+      }
 
       const options = {
-        key,
+        key: order.key, // Fixed: accessing key from order object
         amount: order.amount,
         currency: order.currency,
         name: 'MailForge',
         description: 'Premium Plan - 1000 credits/month',
         order_id: order.id,
         handler: async (response) => {
+          console.log('DEBUG: Razorpay Response:', response);
           try {
             const verifyRes = await verifyPayment({
               razorpay_order_id: response.razorpay_order_id,
@@ -40,19 +56,31 @@ const BillingPage = () => {
             const txRes = await getTransactions();
             setTransactions(txRes.data.transactions || []);
           } catch (err) {
+            console.error('DEBUG: Verification Error:', err);
             toast.error(err.response?.data?.message || 'Payment verification failed');
           }
         },
         prefill: { name: user?.name, email: user?.email },
         theme: { color: '#E8FF47' },
-        modal: { ondismiss: () => toast('Payment cancelled', { icon: 'ℹ️' }) }
+        modal: { 
+          ondismiss: () => {
+            console.log('DEBUG: Checkout modal closed');
+            toast('Payment cancelled', { icon: 'ℹ️' });
+          }
+        }
       };
 
       const razorpay = new window.Razorpay(options);
-      razorpay.on('payment.failed', () => toast.error('Payment failed. Please try again.'));
+      
+      razorpay.on('payment.failed', (response) => {
+        console.error('DEBUG: Payment Failed Event:', response.error);
+        toast.error(`Payment failed: ${response.error.description}`);
+      });
+
       razorpay.open();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to initiate payment');
+      console.error('DEBUG: Upgrade Error:', err);
+      toast.error(err.response?.data?.message || err.message || 'Failed to initiate payment');
     } finally {
       setLoading(false);
     }
