@@ -35,10 +35,10 @@ app.get('/health', (req, res) => {
 });
 
 // Routes
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/emails', require('./routes/email'));
-app.use('/api/payments', require('./routes/payment'));
-app.use('/api/admin', require('./routes/admin'));
+app.use('/auth', require('./routes/auth'));
+app.use('/emails', require('./routes/email'));
+app.use('/payments', require('./routes/payment'));
+app.use('/admin', require('./routes/admin'));
 
 // Error handlers
 app.use(notFound);
