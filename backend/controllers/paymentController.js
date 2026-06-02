@@ -3,11 +3,6 @@ const crypto = require('crypto');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
 
-const getRazorpayInstance = () => new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET
-});
-
 const PLANS = {
   premium: {
     amount: 99900, // ₹999 in paise
@@ -26,19 +21,22 @@ const createOrder = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid plan.' });
     }
 
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    const key_id = process.env.RAZORPAY_KEY_ID ? process.env.RAZORPAY_KEY_ID.trim() : '';
+    const key_secret = process.env.RAZORPAY_KEY_SECRET ? process.env.RAZORPAY_KEY_SECRET.trim() : '';
+
+    if (!key_id || !key_secret) {
       console.error('RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is missing in environment');
-      return res.status(500).json({ success: false, message: 'Payment system configuration error.' });
+      return res.status(500).json({ success: false, message: 'Payment system configuration error. Keys missing.' });
     }
 
-    // Debug: Log key formats (securely)
-    console.log('--- DEPLOYMENT VERSION: 3.0 (Short Receipt Fix) ---');
-    console.log(`Using Razorpay Key ID: ${process.env.RAZORPAY_KEY_ID.substring(0, 8)}...`);
-    console.log(`Using Razorpay Secret: ${process.env.RAZORPAY_KEY_SECRET.substring(0, 4)}...`);
+    console.log('--- RAZORPAY ORDER CREATION ---');
+    console.log(`Using Key ID: ${key_id.substring(0, 8)}... (Length: ${key_id.length})`);
 
-    const razorpay = getRazorpayInstance();
-    console.log('DEBUG: Razorpay instance created. Sending create order request...');
-    
+    const razorpay = new Razorpay({
+      key_id,
+      key_secret
+    });
+
     const order = await razorpay.orders.create({
       amount: planDetails.amount,
       currency: planDetails.currency,
@@ -50,7 +48,7 @@ const createOrder = async (req, res, next) => {
       }
     });
 
-    console.log(`DEBUG: Razorpay Order created successfully: ${order.id}`);
+    console.log(`DEBUG: Razorpay Order created: ${order.id}`);
 
     res.status(200).json({
       success: true,
@@ -58,7 +56,7 @@ const createOrder = async (req, res, next) => {
         id: order.id,
         amount: order.amount,
         currency: order.currency,
-        key: process.env.RAZORPAY_KEY_ID,
+        key: key_id, // Use the trimmed key
         planName: planDetails.name,
         userEmail: req.user.email,
         userName: req.user.name
@@ -81,9 +79,10 @@ const verifyPayment = async (req, res, next) => {
     }
 
     // Verify signature (critical security check)
+    const key_secret = process.env.RAZORPAY_KEY_SECRET ? process.env.RAZORPAY_KEY_SECRET.trim() : '';
     const body = `${razorpay_order_id}|${razorpay_payment_id}`;
     const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+      .createHmac('sha256', key_secret)
       .update(body)
       .digest('hex');
 

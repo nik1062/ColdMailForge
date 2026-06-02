@@ -26,18 +26,24 @@ const BillingPage = () => {
     try {
       // 2. Fetch order from backend
       const orderRes = await createOrder();
-      console.log('DEBUG: Order Response:', orderRes.data);
+      console.log('DEBUG: Full API Response:', orderRes);
       
-      // 3. Extract order and key correctly (key is inside order object)
-      const { order } = orderRes.data;
+      // 3. Robust extraction: handle both {order} and direct order object
+      const data = orderRes.data;
+      const order = data.order || data;
+      const rzpKey = order.key || data.key;
       
-      if (!order || !order.id || !order.key) {
-        console.error('DEBUG: Malformed order response:', order);
-        throw new Error('Could not initialize payment. Missing order details.');
+      console.log('DEBUG: Extracted Order ID:', order?.id);
+      console.log('DEBUG: Extracted Key (length):', rzpKey ? rzpKey.length : 0);
+      console.log('DEBUG: Extracted Key (prefix):', rzpKey ? rzpKey.substring(0, 8) : 'MISSING');
+      
+      if (!order || !order.id || !rzpKey) {
+        console.error('DEBUG: Malformed order response. Data:', data);
+        throw new Error('Could not initialize payment. Missing order details or key.');
       }
 
       const options = {
-        key: order.key, // Fixed: accessing key from order object
+        key: rzpKey.trim(), // Ensure no whitespace
         amount: order.amount,
         currency: order.currency,
         name: 'MailForge',
