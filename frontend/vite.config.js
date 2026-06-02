@@ -6,10 +6,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-      }
+      '/auth': 'http://localhost:5000',
+      '/emails': 'http://localhost:5000',
+      '/payments': 'http://localhost:5000',
+      '/admin': 'http://localhost:5000'
     }
   }
 })
