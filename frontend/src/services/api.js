@@ -15,9 +15,18 @@ api.interceptors.response.use(
   (res) => res,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('mf_token');
-      localStorage.removeItem('mf_user');
-      window.location.href = '/login';
+      // Don't redirect if it's a login attempt or if we are already on auth pages
+      const isAuthPath = window.location.pathname.includes('/login') || 
+                         window.location.pathname.includes('/signup') || 
+                         window.location.pathname.includes('/verify');
+      
+      const isLoginRequest = error.config.url.endsWith('/auth/login');
+
+      if (!isAuthPath && !isLoginRequest) {
+        localStorage.removeItem('mf_token');
+        localStorage.removeItem('mf_user');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

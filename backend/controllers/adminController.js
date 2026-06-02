@@ -110,17 +110,25 @@ const getUserDetail = async (req, res, next) => {
 const updateUser = async (req, res, next) => {
   try {
     const { isVerified, isBanned, plan, credits } = req.body;
-    const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
-    if (user.isAdmin) return res.status(403).json({ success: false, message: 'Cannot modify admin account' });
+    
+    // Check if user exists and is not admin
+    const targetUser = await User.findById(req.params.id);
+    if (!targetUser) return res.status(404).json({ success: false, message: 'User not found' });
+    if (targetUser.isAdmin) return res.status(403).json({ success: false, message: 'Cannot modify admin account' });
 
-    if (isVerified !== undefined) user.isVerified = isVerified;
-    if (isBanned !== undefined) user.isBanned = isBanned;
-    if (plan) user.plan = plan;
-    if (credits !== undefined) user.credits = credits;
+    const updateData = {};
+    if (isVerified !== undefined) updateData.isVerified = isVerified;
+    if (isBanned !== undefined) updateData.isBanned = isBanned;
+    if (plan) updateData.plan = plan;
+    if (credits !== undefined) updateData.credits = credits;
 
-    await user.save();
-    res.status(200).json({ success: true, message: 'User updated', data: user });
+    const updatedUser = await User.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    ).select('-password -otp -otpExpiry');
+
+    res.status(200).json({ success: true, message: 'User updated', data: updatedUser });
   } catch (error) {
     next(error);
   }

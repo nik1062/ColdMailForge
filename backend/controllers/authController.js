@@ -70,10 +70,14 @@ const verifyOTP = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid or expired OTP.' });
     }
 
-    user.isVerified = true;
-    user.otp = undefined;
-    user.otpExpiry = undefined;
-    await user.save();
+    // Use updateOne to avoid validation errors with unselected required fields like 'password'
+    await User.updateOne(
+      { _id: user._id },
+      { 
+        $set: { isVerified: true },
+        $unset: { otp: 1, otpExpiry: 1 }
+      }
+    );
 
     const token = generateToken(user._id);
     res.status(200).json({
@@ -86,7 +90,7 @@ const verifyOTP = async (req, res, next) => {
         email: user.email,
         credits: user.credits,
         plan: user.plan,
-        isVerified: user.isVerified
+        isVerified: true
       }
     });
   } catch (error) {
@@ -99,7 +103,7 @@ const verifyOTP = async (req, res, next) => {
 const resendOTP = async (req, res, next) => {
   try {
     const { email } = req.body;
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+otp +otpExpiry');
+    const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found.' });
     }
@@ -108,7 +112,13 @@ const resendOTP = async (req, res, next) => {
     }
 
     const otp = user.generateOTP();
-    await user.save();
+    // Use updateOne to avoid validation errors
+    await User.updateOne(
+      { _id: user._id },
+      { 
+        $set: { otp: user.otp, otpExpiry: user.otpExpiry }
+      }
+    );
 
     try {
       await sendOTPEmail(email, user.name, otp);
@@ -195,16 +205,37 @@ const getMe = async (req, res, next) => {
 const updateProfile = async (req, res, next) => {
   try {
     const { name, role, goal, preferences } = req.body;
-    const user = await User.findById(req.user._id);
-    if (name) user.name = name;
-    if (role !== undefined) user.role = role;
-    if (goal !== undefined) user.goal = goal;
-    if (preferences) user.preferences = { ...user.preferences, ...preferences };
-    await user.save();
+    
+    const updateData = {};
+    if (name) updateData.name = name;
+    if (role !== undefined) updateData.role = role;
+    if (goal !== undefined) updateData.goal = goal;
+    if (preferences) {
+      // For nested objects like preferences, we might want to be careful with shallow merging
+      // but here we follow the existing logic of merging
+      const user = await User.findById(req.user._id);
+      updateData.preferences = { ...user.preferences, ...preferences };
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    );
+
     res.status(200).json({
       success: true,
       message: 'Profile updated.',
-      user: { id: user._id, name: user.name, email: user.email, credits: user.credits, plan: user.plan, role: user.role, goal: user.goal, preferences: user.preferences }
+      user: { 
+        id: updatedUser._id, 
+        name: updatedUser.name, 
+        email: updatedUser.email, 
+        credits: updatedUser.credits, 
+        plan: updatedUser.plan, 
+        role: updatedUser.role, 
+        goal: updatedUser.goal, 
+        preferences: updatedUser.preferences 
+      }
     });
   } catch (error) {
     next(error);

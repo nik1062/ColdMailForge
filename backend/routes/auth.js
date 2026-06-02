@@ -6,7 +6,7 @@ const { protect } = require('../middleware/auth');
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 30, // Increased from 10 to 30 for better UX
   message: { success: false, message: 'Too many attempts. Try again in 15 minutes.' }
 });
 
