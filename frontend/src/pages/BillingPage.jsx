@@ -30,27 +30,27 @@ const BillingPage = () => {
       
       // 3. Robust extraction: handle both {order} and direct order object
       const data = orderRes.data;
+      console.log('DEBUG: Raw data from server:', JSON.stringify(data, null, 2));
+
       const order = data.order || data;
-      const rzpKey = order.key || data.key;
+      const rzpKey = order.key || data.key || (data.order && data.order.key);
       
-      console.log('DEBUG: Extracted Order ID:', order?.id);
-      console.log('DEBUG: Extracted Key (length):', rzpKey ? rzpKey.length : 0);
-      console.log('DEBUG: Extracted Key (prefix):', rzpKey ? rzpKey.substring(0, 8) : 'MISSING');
+      console.log('DEBUG: Final Extracted Key:', rzpKey ? `${rzpKey.substring(0, 8)}... (len: ${rzpKey.length})` : 'MISSING');
       
       if (!order || !order.id || !rzpKey) {
         console.error('DEBUG: Malformed order response. Data:', data);
-        throw new Error('Could not initialize payment. Missing order details or key.');
+        throw new Error(`Payment initialization failed. Key found: ${!!rzpKey}, Order ID found: ${!!order?.id}`);
       }
 
       const options = {
-        key: rzpKey.trim(), // Ensure no whitespace
+        key: String(rzpKey).trim(), 
         amount: order.amount,
         currency: order.currency,
         name: 'MailForge',
         description: 'Premium Plan - 1000 credits/month',
         order_id: order.id,
         handler: async (response) => {
-          console.log('DEBUG: Razorpay Response:', response);
+          console.log('DEBUG: Razorpay Success Callback Response:', response);
           try {
             const verifyRes = await verifyPayment({
               razorpay_order_id: response.razorpay_order_id,
@@ -66,16 +66,20 @@ const BillingPage = () => {
             toast.error(err.response?.data?.message || 'Payment verification failed');
           }
         },
-        prefill: { name: user?.name, email: user?.email },
+        prefill: { 
+          name: user?.name || '', 
+          email: user?.email || '' 
+        },
         theme: { color: '#E8FF47' },
         modal: { 
           ondismiss: () => {
-            console.log('DEBUG: Checkout modal closed');
+            console.log('DEBUG: Checkout modal closed by user');
             toast('Payment cancelled', { icon: 'ℹ️' });
           }
         }
       };
 
+      console.log('DEBUG: About to call new window.Razorpay(options). Key length:', options.key.length);
       const razorpay = new window.Razorpay(options);
       
       razorpay.on('payment.failed', (response) => {

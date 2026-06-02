@@ -29,8 +29,9 @@ const createOrder = async (req, res, next) => {
       return res.status(500).json({ success: false, message: 'Payment system configuration error. Keys missing.' });
     }
 
-    console.log('--- RAZORPAY ORDER CREATION ---');
-    console.log(`Using Key ID: ${key_id.substring(0, 8)}... (Length: ${key_id.length})`);
+    console.log('--- RAZORPAY DEPLOYMENT VERSION: 4.0 (Robust Keys) ---');
+    console.log(`DEBUG: Key ID Present: ${!!key_id}, Length: ${key_id.length}`);
+    if (key_id) console.log(`DEBUG: Key ID Prefix: ${key_id.substring(0, 8)}`);
 
     const razorpay = new Razorpay({
       key_id,
